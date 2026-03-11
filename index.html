@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coastline Map Lab</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: #10151d;
+        color: #f5f8ff;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        min-height: 100vh;
+      }
+      .panel {
+        padding: 1rem;
+        border-right: 1px solid #2d3748;
+        background: #151d28;
+      }
+      .panel h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.15rem;
+      }
+      .card {
+        background: #1c2735;
+        border: 1px solid #314156;
+        border-radius: 10px;
+        padding: 0.75rem;
+        margin-top: 0.8rem;
+      }
+      .card h2 {
+        margin: 0 0 0.4rem;
+        font-size: 0.95rem;
+      }
+      .card ul {
+        margin: 0;
+        padding-left: 1rem;
+      }
+      #map {
+        height: 100vh;
+      }
+      .hint {
+        color: #adc2e2;
+        font-size: 0.9rem;
+        line-height: 1.35;
+      }
+      code {
+        color: #c8f6c8;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 70vh;
+        }
+        #map {
+          height: 70vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="panel">
+        <h1>🌊 Coastline Map Lab</h1>
+        <p class="hint">
+          Centered on your coordinates:
+          <br /><code>29.287410884011532, -94.84195721942535</code>
+        </p>
+
+        <div class="card">
+          <h2>Layer ideas to try</h2>
+          <ul>
+            <li><strong>OpenStreetMap</strong> for streets/land context.</li>
+            <li><strong>Esri World Imagery</strong> for satellite coastal visuals.</li>
+            <li><strong>OpenSeaMap</strong> for marine navigation overlay.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Coastal next steps</h2>
+          <ul>
+            <li>Add NOAA tide station data as markers/popups.</li>
+            <li>Overlay weather radar (RainViewer tiles).</li>
+            <li>Add current and wind arrows from marine APIs.</li>
+          </ul>
+        </div>
+      </aside>
+      <main id="map"></main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const home = [29.287410884011532, -94.84195721942535];
+
+      const map = L.map("map", {
+        center: home,
+        zoom: 10,
+      });
+
+      const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+
+      const esri = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+          attribution:
+            "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+        }
+      );
+
+      const openSeaMap = L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", {
+        attribution: "Map data: &copy; OpenSeaMap contributors",
+      });
+
+      const marker = L.marker(home).addTo(map);
+      marker.bindPopup(
+        "<strong>Your coastline point</strong><br/>29.287410884011532, -94.84195721942535"
+      );
+
+      const coastalCircle = L.circle(home, {
+        radius: 14000,
+        color: "#63b3ed",
+        fillColor: "#3182ce",
+        fillOpacity: 0.15,
+        weight: 2,
+      }).addTo(map);
+      coastalCircle.bindPopup("Approx. 14 km coastal watch radius");
+
+      L.control
+        .layers(
+          {
+            "Street map": osm,
+            "Satellite": esri,
+          },
+          {
+            "Marine seamarks": openSeaMap,
+            "Coastal watch radius": coastalCircle,
+          },
+          { collapsed: false }
+        )
+        .addTo(map);
+    </script>
+  </body>
+</html>
